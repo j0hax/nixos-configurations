@@ -6,3 +6,4 @@ creation_rules:
       - *johannes
       - *aptenodytes
       - *skylab
+      - *kneippweg
