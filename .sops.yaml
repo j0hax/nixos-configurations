@@ -4,6 +4,7 @@ creation_rules:
     key_groups:
     - age:
       - *johannes
+      - *johannes-jka
       - *aptenodytes
       - *skylab
       - *kneippweg
