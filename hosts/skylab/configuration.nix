@@ -35,7 +35,7 @@ in
   system.stateVersion = "25.05"; # Did you read the comment?
 
   services.smartd.enable = false;
-  services.journald.storage = "volatile";
+  services.journald.settings.Journal.Storage = "volatile";
 
   networking = {
     interfaces.enp1s0 = {
@@ -185,7 +185,6 @@ in
         '';
       };
 
-      
       "radio.jka.one" = {
         extraConfig = ''
           encode
