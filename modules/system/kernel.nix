@@ -44,12 +44,10 @@ in
   # Usefor for the desktop as well as VPS
   services.kmscon = {
     # enable = true;
-    hwRender = true;
-    fonts = [
-      {
-        name = "Iosevka Term";
-        package = pkgs.iosevka-bin;
-      }
-    ];
+    config = {
+      hwaccel = true;
+      font-name = "Iosevka Term";
+    };
   };
+  fonts.packages = [ pkgs.iosevka-bin ];
 }
