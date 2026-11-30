@@ -13,13 +13,15 @@ in
     lib.optionals graphical (
       with pkgs;
       [
+        # Web & Internet
+        chromium
+
         # Media and graphics
         gimp
         imagemagick
         inkscape
         mpv
         signal-desktop
-        dino
         speedtest-cli
         libva-utils
         mat2
