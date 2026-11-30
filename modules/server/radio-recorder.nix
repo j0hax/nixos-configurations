@@ -30,15 +30,14 @@ in
 
             path = lib.mkOption {
               type = lib.types.path;
-              description = "Directory that the daily recording files are written to.";
+              description = "Directory that the recording files are written to.";
             };
 
             timezone = lib.mkOption {
               type = lib.types.str;
               default = "Europe/Berlin";
               description = ''
-                Timezone of the recording files. A new file is started at 00:00
-                local time in this zone.
+                Timezone used for the timestamps in the recording filenames.
               '';
             };
 
@@ -46,9 +45,9 @@ in
               type = lib.types.enum (lib.attrNames extensions);
               default = "mp3";
               description = ''
-                ffmpeg segment format matching the stream codec, so the audio
-                can be copied without re-encoding. MP3/Icecast streams use
-                "mp3", AAC streams (e.g. iHeart revma mounts) use "adts".
+                ffmpeg format matching the stream codec, so the audio can be
+                copied without re-encoding. MP3/Icecast streams use "mp3", AAC
+                streams (e.g. iHeart revma mounts) use "adts".
               '';
             };
           };
@@ -82,7 +81,7 @@ in
         wantedBy = [ "multi-user.target" ];
 
         environment = {
-          # Recording files and their daily rollover follow this zone
+          # Recording filenames use this zone
           TZ = stream.timezone;
           # Zoneinfo is only in the system profile when time.timeZone is set
           TZDIR = "${pkgs.tzdata}/share/zoneinfo";
@@ -112,11 +111,11 @@ in
             "copy"
             "-f"
             "segment"
-            # One file per day, starting at 00:00 in the configured zone
+            # One file per run instead of the default 2 second segments. The
+            # file is named after the time the run started, so a restart never
+            # overwrites an earlier recording.
             "-segment_time"
             "86400"
-            "-segment_atclocktime"
-            "1"
             "-strftime"
             "1"
             "-segment_format"
@@ -124,7 +123,7 @@ in
             # ExecStart undergoes systemd specifier expansion, where %Y is
             # unknown and %m/%d expand to the machine id and credential dir.
             # Escaping the strftime pattern keeps ffmpeg's own %-formatting.
-            "${toString stream.path}/${name}-%%Y-%%m-%%d.${extensions.${stream.format}}"
+            "${toString stream.path}/${name}-%%Y-%%m-%%d-%%H-%%M-%%S.${extensions.${stream.format}}"
           ];
 
           Restart = "always";
