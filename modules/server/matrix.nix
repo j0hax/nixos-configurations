@@ -138,6 +138,16 @@ in
             max_request_size = 67108864; # 64*1024^2
             ip_source = "rightmost_x_forwarded_for";
           };
+          federation = {
+            keys = {
+              trusted_servers = [
+                "matrix.org"
+                "matrix.uni-hannover.de"
+                "tchncs.de"
+                "hackint.org"
+              ];
+            };
+          };
           registration = {
             enable = false;
             auto_join_rooms = [
@@ -166,16 +176,6 @@ in
           authentication = {
             oidc = {
               native_auth = true;
-            };
-          };
-          federation = {
-            keys = {
-              trusted_servers = [
-                "matrix.org"
-                "matrix.uni-hannover.de"
-                "tchncs.de"
-                "hackint.org"
-              ];
             };
           };
           rocksdb = {
