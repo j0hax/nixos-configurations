@@ -8,7 +8,7 @@ let
   cfg = config.jka.services.matrix;
   domain = cfg.domain;
   matrixDomain = "matrix.${domain}";
-  socketPath = config.services.matrix-tuwunel.settings.global.unix_socket_path;
+  socketPath = config.services.matrix-tuwunel.settings.global.http.listen.unix_socket_path;
 
   element-web = pkgs.element-web.override {
     conf = {
@@ -131,15 +131,62 @@ in
       settings = {
         global = {
           server_name = domain;
-          unix_socket_path = "/run/tuwunel/tuwunel.sock";
-          allow_registration = false;
-          allow_legacy_media = true;
-          trusted_servers = [
-            "matrix.org"
-            "matrix.uni-hannover.de"
-            "tchncs.de"
-            "hackint.org"
-          ];
+          http = {
+            listen = {
+              unix_socket_path = "/run/tuwunel/tuwunel.sock";
+            };
+            max_request_size = 67108864; # 64*1024^2
+            ip_source = "rightmost_x_forwarded_for";
+          };
+          registration = {
+            enable = false;
+            auto_join_rooms = [
+              "#lounge:fiducit.net"
+            ];
+          };
+          media = {
+            allow_legacy = true;
+            storage_providers = [
+              "backblaze"
+            ];
+            url_preview = {
+              domain_explicit_allowlist = [ "*" ];
+            };
+          };
+          rooms = {
+            forget_forced_upon_leave = false;
+            delete_after_leave = true;
+          };
+          directory = {
+            rooms = {
+              allow_over_federation = true;
+              allow_without_auth = true;
+            };
+          };
+          authentication = {
+            oidc = {
+              native_auth = true;
+            };
+          };
+          federation = {
+            keys = {
+              trusted_servers = [
+                "matrix.org"
+                "matrix.uni-hannover.de"
+                "tchncs.de"
+                "hackint.org"
+              ];
+            };
+          };
+          rocksdb = {
+            allow_fallocate = false; # btrfs
+          };
+          database = {
+            backup = {
+              path = "/var/backups/tuwunel";
+              keep = 7;
+            };
+          };
           well_known = {
             client = "https://${matrixDomain}";
             server = "${matrixDomain}:443";
@@ -150,30 +197,6 @@ in
             };
             # livekit_url = rtcDomain;
           };
-
-          auto_join_rooms = [
-            "#lounge:fiducit.net"
-          ];
-
-          oidc_native_auth = true;
-          max_request_size = 67108864; # 64*1024^2
-          ip_source = "rightmost_x_forwarded_for";
-          rocksdb_allow_fallocate = false; # btrfs
-          database_backup_path = "/var/backups/tuwunel";
-          database_backups_to_keep = 7;
-
-          # Quality of Life settings
-          url_preview_domain_explicit_allowlist = [ "*" ];
-          forget_forced_upon_leave = false;
-          delete_rooms_after_leave = true;
-
-          # Publicity Settings
-          allow_public_room_directory_over_federation = true;
-          allow_public_room_directory_without_auth = true;
-
-          media_storage_providers = [
-            "backblaze"
-          ];
         };
       };
 
@@ -182,7 +205,7 @@ in
 
     systemd =
       let
-        backup_path = config.services.matrix-tuwunel.settings.global.database_backup_path;
+        backup_path = config.services.matrix-tuwunel.settings.global.database.backup.path;
       in
       {
         services.tuwunel.serviceConfig.ReadWritePaths = [
