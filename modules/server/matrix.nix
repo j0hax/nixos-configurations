@@ -127,7 +127,7 @@ in
 
     services.matrix-tuwunel = {
       enable = true;
-      package = pkgs.matrix-tuwunel;
+      package = pkgs.unstable.matrix-tuwunel;
       settings = {
         global = {
           server_name = domain;
