@@ -10,6 +10,14 @@ let
   matrixDomain = "matrix.${domain}";
   socketPath = config.services.matrix-tuwunel.settings.global.unix_socket_path;
 
+  rtcCfg = cfg.rtc;
+  rtcWsUrl = "wss://${rtcCfg.rtcDomain}";
+
+  # LiveKit ports, shared by the firewall rules and the SFU settings.
+  rtcTcpPort = 7881;
+  rtcPortRangeStart = 50100;
+  rtcPortRangeEnd = 50200;
+
   element-web = pkgs.element-web.override {
     conf = {
       default_server_config = {
@@ -20,6 +28,25 @@ let
       };
     };
   };
+
+  # Element Call polls the RTC transport list from the homeserver, so it only
+  # needs to know which homeserver to default to.
+  element-call = pkgs.runCommand "element-call" { } ''
+    mkdir $out
+    cp -r ${pkgs.element-call}/* $out/
+    cp -L ${
+      pkgs.writeText "element-call-config.json" (
+        builtins.toJSON {
+          default_server_config = {
+            "m.homeserver" = {
+              base_url = "https://${matrixDomain}";
+              server_name = domain;
+            };
+          };
+        }
+      )
+    } $out/config.json
+  '';
 in
 {
   options.jka.services.matrix = {
@@ -37,33 +64,56 @@ in
       description = "Domain for Webhook Events";
     };
 
-    webhookPort = lib.mkOption {
-      type = lib.types.port;
-      default = 9000;
-      description = "Internal port used for webhooks.";
+    rtc = {
+      enable = lib.mkEnableOption "Matrix RTC (Element Call via LiveKit, Tuwunel native mode)";
+
+      rtcDomain = lib.mkOption {
+        type = lib.types.str;
+        default = "matrix-rtc.${cfg.domain}";
+        description = "Domain serving the LiveKit signaling endpoint.";
+      };
+
+      callDomain = lib.mkOption {
+        type = lib.types.str;
+        default = "call.${cfg.domain}";
+        description = "Domain serving the self-hosted Element Call web app.";
+      };
+
+      apiKey = lib.mkOption {
+        type = lib.types.str;
+        default = "3QKZMUzHK2NCZXlVS6H5";
+        description = ''
+          LiveKit API key name shared between Tuwunel and LiveKit. The matching
+          secret is read by Tuwunel from the `tuwunel.env` sops secret.
+        '';
+      };
+
+      nodeIps = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [
+          "203.0.113.10"
+          "2001:db8::10"
+        ];
+        description = ''
+          Public IP addresses LiveKit advertises to clients, IPv4 and/or IPv6.
+          A non-empty list implies `use_external_ip = false`; leave it empty
+          behind NAT so LiveKit discovers the address via STUN.
+        '';
+      };
     };
   };
 
   config = lib.mkIf cfg.enable {
     jka.services.caddy.enable = lib.mkDefault true;
 
-    # Aside from HTTP, open the old standard Matrix ports as well
+    # Aside from HTTP, open the standard Matrix federation port as well
     networking.firewall = {
-      allowedTCPPorts = [
-        8080
-        8448
-        7881
-      ];
-      allowedUDPPorts = [
-        8080
-        8848
-      ];
-      allowedUDPPortRanges = [
-        {
-          from = 50100;
-          to = 50200;
-        }
-      ];
+      allowedTCPPorts = [ 8448 ] ++ lib.optional rtcCfg.enable rtcTcpPort;
+      allowedUDPPortRanges = lib.optional rtcCfg.enable {
+        from = rtcPortRangeStart;
+        to = rtcPortRangeEnd;
+      };
     };
 
     sops.secrets."tuwunel.env" = {
@@ -123,6 +173,26 @@ in
           reverse_proxy localhost:9000
         '';
       };
+    }
+    // lib.optionalAttrs rtcCfg.enable {
+      # In Tuwunel native mode every request goes to LiveKit: there is no
+      # separate token service in front of it.
+      ${rtcCfg.rtcDomain} = {
+        extraConfig = ''
+          encode
+          reverse_proxy localhost:7880
+        '';
+      };
+
+      # Self-hosted Element Call
+      ${rtcCfg.callDomain} = {
+        extraConfig = ''
+          encode
+          root * ${element-call}
+          try_files {path} /index.html
+          file_server
+        '';
+      };
     };
 
     services.matrix-tuwunel = {
@@ -148,7 +218,23 @@ in
               email_address = "johannes@arnold.onl";
               matrix_id = "@johannes:${domain}";
             };
-            # livekit_url = rtcDomain;
+          }
+          // lib.optionalAttrs rtcCfg.enable {
+            # Element Call 0.28.x and Element X 26.11 only understand this
+            # transport type; it must match [global.livekit].url exactly.
+            rtc_transports = [
+              {
+                type = "livekit";
+                url = rtcWsUrl;
+              }
+            ];
+          };
+
+          # Tuwunel issues the LiveKit tokens itself (native mode). The key name
+          # is public; the api_secret comes from tuwunel.env at runtime.
+          livekit = lib.optionalAttrs rtcCfg.enable {
+            url = rtcWsUrl;
+            api_key = rtcCfg.apiKey;
           };
 
           auto_join_rooms = [
@@ -178,6 +264,44 @@ in
       };
 
       group = "caddy";
+
+      # Injects TUWUNEL_* environment overrides (e.g. the LiveKit API secret).
+      environmentFile = config.sops.secrets."tuwunel.env".path;
+    };
+
+    # LiveKit SFU for Matrix RTC. Tuwunel creates the rooms and issues tokens.
+    services.livekit = lib.mkIf rtcCfg.enable {
+      enable = true;
+
+      # Separate copy of the key pair, kept in sync with
+      # TUWUNEL_LIVEKIT__API_SECRET in tuwunel.env. sops-nix cannot extract
+      # single variables from dotenv files, and a render unit is not worth it.
+      keyFile = config.sops.secrets."livekit-keyfile".path;
+      # 7880 stays private behind Caddy. 7881/tcp and the UDP range are opened
+      # above, next to the other Matrix ports.
+      settings = {
+        rtc = {
+          tcp_port = rtcTcpPort;
+          port_range_start = rtcPortRangeStart;
+          port_range_end = rtcPortRangeEnd;
+          # Behind NAT, let LiveKit discover the public address via STUN.
+          use_external_ip = rtcCfg.nodeIps == [ ];
+          # LiveKit wants them comma-separated; null is dropped by the module.
+          node_ip = if rtcCfg.nodeIps == [ ] then null else lib.concatStringsSep "," rtcCfg.nodeIps;
+        };
+
+        # Without this, a user who left or was banned can use an earlier token
+        # to rejoin a call for up to an hour.
+        webhook = {
+          api_key = rtcCfg.apiKey;
+          urls = [ "https://${matrixDomain}/_tuwunel/livekit/webhook" ];
+        };
+      };
+    };
+
+    sops.secrets."livekit-keyfile" = lib.mkIf rtcCfg.enable {
+      sopsFile = ../../secrets/livekit.yaml;
+      key = "key_file";
     };
 
     systemd =
@@ -188,12 +312,6 @@ in
         services.tuwunel.serviceConfig.ReadWritePaths = [
           backup_path
         ];
-
-        # TODO: replace this option when 26.11 drops
-        services.tuwunel.serviceConfig.EnvironmentFile = [
-          config.sops.secrets."tuwunel.env".path
-        ];
-
         tmpfiles.settings."tuwunel-backup".${backup_path}.d = {
           mode = "0700";
           user = "tuwunel";

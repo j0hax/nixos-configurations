@@ -162,7 +162,19 @@
                   cryptpad.enable = true;
                   glance.enable = true;
                   jellyfin.enable = true;
-                  matrix.enable = true;
+                  matrix = {
+                    enable = true;
+                    rtc = {
+                      enable = true;
+                      # Hetzner: both public addresses are bound to the
+                      # interface, so pin them instead of advertising bridge
+                      # addresses or relying on STUN.
+                      nodeIps = [
+                        "188.245.167.251"
+                        "2a01:4f8:1c17:70c2::1"
+                      ];
+                    };
+                  };
                   # wireguard.enable = true;
                   restic-server.enable = true;
                   radio-recorder = {
