@@ -17,6 +17,7 @@ let
   rtcTcpPort = 7881;
   rtcPortRangeStart = 50100;
   rtcPortRangeEnd = 50200;
+  livekitHttpPort = 7880;
 
   element-web = pkgs.element-web.override {
     conf = {
@@ -180,7 +181,7 @@ in
       ${rtcCfg.rtcDomain} = {
         extraConfig = ''
           encode
-          reverse_proxy localhost:7880
+          reverse_proxy localhost:${toString livekitHttpPort}
         '';
       };
 
@@ -238,9 +239,7 @@ in
             remote_publish_servers = [ ".*" ];
           };
 
-          auto_join_rooms = [
-            "#lounge:fiducit.net"
-          ];
+          auto_join_rooms = [ "#lounge:${domain}" ];
 
           oidc_native_auth = true;
           max_request_size = 67108864; # 64*1024^2
@@ -281,6 +280,8 @@ in
       # 7880 stays private behind Caddy. 7881/tcp and the UDP range are opened
       # above, next to the other Matrix ports.
       settings = {
+        port = livekitHttpPort;
+
         rtc = {
           tcp_port = rtcTcpPort;
           port_range_start = rtcPortRangeStart;
