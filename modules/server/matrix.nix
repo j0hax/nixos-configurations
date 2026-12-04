@@ -235,6 +235,7 @@ in
           livekit = lib.optionalAttrs rtcCfg.enable {
             url = rtcWsUrl;
             api_key = rtcCfg.apiKey;
+            remote_publish_servers = [ ".*" ];
           };
 
           auto_join_rooms = [
@@ -284,6 +285,7 @@ in
           tcp_port = rtcTcpPort;
           port_range_start = rtcPortRangeStart;
           port_range_end = rtcPortRangeEnd;
+          enable_loopback_candidate = false;
           # Behind NAT, let LiveKit discover the public address via STUN.
           use_external_ip = rtcCfg.nodeIps == [ ];
           # LiveKit wants them comma-separated; null is dropped by the module.
