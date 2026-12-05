@@ -37,7 +37,7 @@ in
       serverAliases = [ "*.${cfg.domain}" ];
       extraConfig = ''
         encode
-        reverse_proxy https://127.0.0.1:8888 {
+        reverse_proxy https://127.0.0.1:${toString cfg.httpPort} {
           transport http {
             tls_insecure_skip_verify
           }
