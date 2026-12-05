@@ -25,12 +25,11 @@ in
     ++ lib.optionals isDesktop [
       "mitigations=off"
     ];
-
-    # Linux Kernel Modules
-    extraModulePackages = with pkgs; [
-      perf # Performance Counting
-    ];
   };
+
+  # nixpkgs now ships a single top-level perf package instead of one per
+  # kernel package set.
+  environment.systemPackages = [ pkgs.perf ];
 
   # Scheduler for slow block devices
   /*
