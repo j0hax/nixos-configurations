@@ -24,6 +24,11 @@
       url = "git+https://codeberg.org/wvhulle/bootvine";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -34,6 +39,7 @@
       sops-nix,
       home-manager,
       bootvine,
+      nix-index-database,
       ...
     }:
     let
@@ -71,11 +77,13 @@
         ./modules/user/johannes
         sops-nix.nixosModules.sops
         bootvine.nixosModules.default
+        nix-index-database.nixosModules.default
         home-manager.nixosModules.home-manager
         {
           sops.defaultSopsFile = ./secrets/secrets.yaml;
           sops.age.keyFile = "/var/lib/sops-nix/key.txt";
 
+          programs.nix-index-database.comma.enable = true;
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
         }
