@@ -30,7 +30,9 @@ in
 
         # Documents and writing
         libreoffice
-        texlive.combined.scheme-full
+        # Top-level scheme alias; the texlive.combined variants are
+        # deprecated and removed from Nixpkgs in 27.05.
+        texliveFull
         texmaker
         tectonic
         pandoc
