@@ -96,7 +96,9 @@ in
       mcp-nixos
       mcp-server-sequential-thinking
       # mcp-server-memory
-      mcp-server-fetch
+      # mcp-server-fetch
+      codebase-memory-mcp
+      playwright-mcp
     ]
   );
 }
