@@ -88,10 +88,15 @@ in
       podman-compose
       podlet
 
-      # Coding agents
+      # Coding agents & MCP tooling
       unstable.opencode
       unstable.pi-coding-agent
       unstable.crush
+
+      mcp-nixos
+      mcp-server-sequential-thinking
+      # mcp-server-memory
+      mcp-server-fetch
     ]
   );
 }
