@@ -10,12 +10,8 @@ creation_rules:
     key_groups:
     - age:
       - *johannes
-      - *johannes-jka
       - *kirby-pq
       - *clay-pq
       - *aptenodytes-pq
       - *kneippweg-pq
       - *skylab-pq
-      - *aptenodytes
-      - *skylab
-      - *kneippweg
