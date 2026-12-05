@@ -356,14 +356,16 @@ in
         ];
         listeners = [
           {
-            bindAddress = "0.0.0.0";
+            # Only Caddy on the same host talks to these listeners
+            bindAddress = "127.0.0.1";
             port = 9002;
             resources = [
               "widgets"
             ];
           }
           {
-            bindAddress = "0.0.0.0";
+            # Only Caddy on the same host talks to these listeners
+            bindAddress = "127.0.0.1";
             port = 9000;
             resources = [
               "webhooks"
