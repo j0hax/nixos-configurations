@@ -15,9 +15,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # There is no release-26.11 branch yet; switch to it once it exists.
     home-manager = {
-      url = "github:nix-community/home-manager/master";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
