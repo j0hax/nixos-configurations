@@ -63,17 +63,30 @@ in
       format = "dotenv";
     };
 
+    # The admin password lives in secrets/lldap-pass.txt. LLDAP runs with a
+    # dynamic user, so the sops secret is exposed through a shared group
+    # instead of a fixed uid.
+    users.groups.keys = { };
+    sops.secrets.lldap-pass = {
+      sopsFile = ../../secrets/lldap-pass.txt;
+      format = "binary";
+      group = "keys";
+      mode = "0440";
+    };
+
     services.lldap = {
       enable = true;
       settings = {
         http_url = "https://${cfg.ldapSubdomain}.${cfg.domain}";
         ldap_base_dn = "dc=jka,dc=one";
-        ldap_user_pass_file = "/etc/lldap-pass";
-        silenceForceUserPassResetWarning = false;
+        # Read by lldap via figment's <name>_file mechanism
+        ldap_user_pass_file = config.sops.secrets.lldap-pass.path;
         force_ldap_user_pass_reset = "always";
       };
       environmentFile = config.sops.secrets.lldap.path;
     };
+
+    systemd.services.lldap.serviceConfig.SupplementaryGroups = [ "keys" ];
 
     # Pocket ID — OIDC provider
     services.caddy.virtualHosts."${cfg.oidcSubdomain}.${cfg.domain}" = {
