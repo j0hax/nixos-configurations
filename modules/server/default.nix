@@ -21,7 +21,6 @@
     ./translate.nix
     ./ttyd.nix
     ./uptime.nix
-    ./wireguard.nix
     ./xmpp.nix
     ./warpgate.nix
   ];

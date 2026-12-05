@@ -175,7 +175,6 @@
                       ];
                     };
                   };
-                  # wireguard.enable = true;
                   restic-server.enable = true;
                   radio-recorder = {
                     enable = true;
