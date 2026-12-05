@@ -77,6 +77,10 @@ in
       settings = {
         httpSafeOrigin = "https://sandbox.${cfg.domain}";
         httpUnsafeOrigin = "https://${cfg.domain}";
+        # loginSalt is client-visible by design (part of AppConfig, which
+        # CryptPad serves to browsers): it makes this instance's password
+        # hashes distinct from other instances. WARNING: never change this
+        # value — existing accounts will no longer be able to log in.
         AppConfig.loginSalt = "9b7c431413375d28f0f881241c0ea3a1693531d2c03af77214eba31ae279e8e8";
         AppConfig.minimumPasswordLength = 8;
       };
