@@ -99,6 +99,7 @@ in
       # mcp-server-fetch
       codebase-memory-mcp
       playwright-mcp
+      # context-mode (kept for documentation, installed as native OpenCode)
     ]
   );
 }
