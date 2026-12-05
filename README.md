@@ -23,6 +23,8 @@ secrets/                 # SOPS-encrypted secrets
 
 All module trees are imported on every host via `commonModules`. Nothing activates unless explicitly enabled through the `jka` option namespace.
 
+Home Manager is pinned to the release branch matching the Nixpkgs channel (`home-manager/release-26.11`); when the nixpkgs input moves to a new release, the Home Manager input moves with it.
+
 Applications Johannes uses (desktop apps, development tools, work programs) are installed through Home Manager, not `environment.systemPackages`. System modules keep only what the system itself needs: services, drivers, codecs and packages other modules depend on.
 
 ## Continuous integration
@@ -64,13 +66,12 @@ Applications Johannes uses (desktop apps, development tools, work programs) are 
 | `jka.services.jellyfin.enable` | Jellyfin media server |
 | `jka.services.cryptpad.enable` | CryptPad collaborative documents |
 | `jka.services.glance.enable` | Glance dashboard |
-| `jka.services.wireguard.enable` | WireGuard VPN (wg-access-server) |
 | `jka.services.minecraft.enable` | Minecraft server |
 | `jka.services.ntfy.enable` | ntfy push notifications |
 | `jka.services.navidrome.enable` | Navidrome music streaming |
 | `jka.services.uptime.enable` | Uptime Kuma monitoring |
 | `jka.services.bin.enable` | Microbin pastebin |
-| `jka.services.ttyd.enable` | ttyd web terminal |
+| `jka.services.ttyd.enable` | ttyd web terminal (writeable mode requires basic auth) |
 | `jka.services.translate.enable` | LibreTranslate |
 | `jka.services.mealie.enable` | Mealie recipe manager |
 | `jka.services.audiobookshelf.enable` | Audiobookshelf |
@@ -80,25 +81,33 @@ Applications Johannes uses (desktop apps, development tools, work programs) are 
 | `jka.services.restic-server.enable` | Restic REST backup server (rclone) |
 | `jka.services.warpgate.enable` | Warpgate SSH bastion |
 
+Some services have operational gotchas worth knowing up front:
+
+- **auth** — LLDAP runs with `force_ldap_user_pass_reset = "always"`, so the admin password is reset to the value of `secrets/lldap-pass.txt` on every service restart.
+- **cryptpad** — `AppConfig.loginSalt` is served to browsers by design and distinguishes this instance's password hashes. It is not a secret, but changing it locks out every existing account.
+- **ttyd** — a *writeable* web terminal is a public shell; the module refuses to enable it without `username` and `passwordFile` (point `passwordFile` at a sops secret).
+- **matrix** — hookshot's webhook (9000) and widget (9002) listeners bind to localhost only; Caddy is the only public entry point.
+- **listmonk** — defaults to port 9009 because hookshot owns 9000.
+
 ## Hosts
 
-| Host | Arch | Role | Key options |
-|---|---|---|---|
-| **kirby** | x86_64 | ThinkPad X230 | `desktop`, `gnome` |
-| **clay** | x86_64 | MacBook Pro | `desktop`, `gnome` |
-| **aptenodytes** | x86_64 | TUXEDO work laptop | `desktop`, `gnome`, `gaming`, `virtualisation`, `work` |
-| **kneippweg** | x86_64 | Mac Mini home server | `minecraft` |
-| **skylab** | aarch64 | Hetzner ARM VPS | `auth`, `cryptpad`, `glance`, `jellyfin`, `matrix`, `restic-server`, `wireguard` |
+| Host | Arch | Role | Boot | Key options |
+|---|---|---|---|---|
+| **kirby** | x86_64 | ThinkPad X230 | GRUB (MBR) | `desktop`, `gnome` |
+| **clay** | x86_64 | MacBook Pro | systemd-boot | `desktop`, `gnome` |
+| **aptenodytes** | x86_64 | TUXEDO work laptop | systemd-boot | `desktop`, `gnome`, `gaming`, `virtualisation`, `work` |
+| **kneippweg** | x86_64 | Mac Mini home server | systemd-boot | `minecraft` |
+| **skylab** | aarch64 | Hetzner ARM VPS | systemd-boot | `auth`, `cryptpad`, `glance`, `jellyfin`, `matrix`, `restic-server` |
 
 ## Always-on modules (`modules/system/`)
 
 These are imported unconditionally on every host:
 
 - **restic** -- Daily backups to storage box; Minecraft backups every 4 hours when enabled
-- **security** -- SSH on port 484, endlessh honeypot on 22, fail2ban, sudo-rs
-- **networking** -- TCP BBR, Quad9/Cloudflare DNS-over-TLS, Yggdrasil mesh
+- **security** -- SSH on port 484, endlessh honeypot on 22, sudo-rs
+- **networking** -- TCP BBR, Quad9 DNS-over-TLS, Yggdrasil mesh
 - **kernel** -- bootvine boot menu, Btrfs, `perf`; `mitigations=off` only on desktop hosts
-- **maintenance** -- Auto-upgrade with reboot window, garbage collection
+- **maintenance** -- Auto-upgrade with reboot window, garbage collection, boot entry limits (GRUB and systemd-boot)
 - **mta** -- nullmailer for system email
 - **containers** -- Podman with Docker compat
 - **packages** -- System CLI tools and editors (htop, neovim, git, fish, etc.); interactive tools such as ripgrep, fd and btop come from the user profile (`modules/user/johannes/packages.nix`) so servers get them too

@@ -18,7 +18,7 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 
 - `nix develop` — dev shell with `nixfmt`, `nil`, `sops`, `age`, `ssh-to-age`.
 - `nix flake check` — CI gate. Checks formatting and builds every `nixosConfigurations` host whose platform matches the current system (`checkedHosts` in `flake.nix`); on x86_64 that is everything except `skylab`. `--no-build` evaluates every host, including `skylab`, without building.
-- `nixfmt .` / `nixfmt --check .` — format / verify formatting (`nixfmt-rfc-style`; CI uses `--check`).
+- `nixfmt .` / `nixfmt --check .` — format / verify formatting; CI uses `--check`.
 - `nix build .#nixosConfigurations.<host>.config.system.build.toplevel` — build one host without activating.
 - `nh os switch .#<host>` / `nh os boot .#<host>` — build and activate; `nh` defaults to `/etc/nixos`.
 - There is no unit-test suite; host evaluation plus formatting is the available verification.
@@ -30,6 +30,7 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - Every module tree is imported on every host via `commonModules` in `flake.nix`. Features activate only through `jka.*` options or explicit host config; a host "not using" a module still evaluates its options.
 - Adding a service: create `modules/server/<name>.nix` with `options.jka.services.<name>` and `config = lib.mkIf cfg.enable { ... }`, then add it to the explicit `imports` list in `modules/server/default.nix`. The same explicit-import pattern applies to `modules/system/default.nix` and `modules/desktop/default.nix`.
 - Most server modules set `jka.services.caddy.enable` and add `services.caddy.virtualHosts."..."`; follow that pattern for public HTTP services.
+- Reverse-proxied services listen on `127.0.0.1` and Caddy terminates TLS. Don't bind listeners to `0.0.0.0` unless the port is meant to be reachable directly. Watch for port collisions between modules — hookshot owns 9000/9002, which is why listmonk defaults to 9009.
 - Shared modules must set `jka.*` option values with `lib.mkDefault` (e.g. `jka.services.caddy.enable = lib.mkDefault true;`). Shared modules are imported *after* `hosts/<name>/configuration.nix`, so a plain definition in a module silently beats the host's; `lib.mkDefault` keeps host overrides in `hosts/<name>/configuration.nix` working. The per-host `modules` attrset in `flake.nix` is imported last and wins either way.
 - `nixosModules` in `flake.nix` auto-imports only directories under `modules/` that contain a `default.nix`; hosts do not consume modules that way.
 - Third-party flake inputs provide NixOS modules: `bootvine` (boot menu, enabled in `modules/system/kernel.nix`) and `mmbridge` (kneippweg only, configured in `hosts/kneippweg/configuration.nix`); both are wired into `commonModules`/host modules, not `nixosModules`.
@@ -49,6 +50,7 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - For non-default secret files, declare `sopsFile` and `format` (`yaml`, `dotenv`, `ini`, etc.) per secret, as in `modules/server/auth.nix` or `modules/server/restic.nix`.
 - `.sops.yaml` creation rules match flat `secrets/<name>.<ext>` paths only. Adding a host requires adding its age key there and running `sops updatekeys <file>` on affected secrets.
 - Never print or commit decrypted secret values; edit ciphertext with `sops secrets/<file>`.
+- Services with `DynamicUser` have no stable uid, so a secret cannot be chowned to them. Expose it through a group instead: `users.groups.keys = { }`, `sops.secrets.<name> = { group = "keys"; mode = "0440"; }`, and `systemd.services.<unit>.serviceConfig.SupplementaryGroups = [ "keys" ]` (see `modules/server/auth.nix`).
 
 ## Gotchas
 
@@ -57,7 +59,12 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - Full desktop host builds are slow (large closures like texlive and libreoffice). Evaluate `drvPath` first. To check that a new package exists on the pinned nixpkgs for both platforms, run `nix eval --raw .#nixosConfigurations.kirby.pkgs.<pkg>.name` and `.#nixosConfigurations.skylab.pkgs.<pkg>.name`; that is much faster than a full build.
 - Building a home-manager profile surfaces conflicts that system profiles hide: two packages providing the same binary fail the build with "conflicting subpath" (e.g. `awscli` and `awscli2` both provide `aws`). Check `home.packages` for duplicates before adding.
 - `nix eval` refuses unfree/insecure packages; `nix build` does not. Evaluate packages with `nix build --no-link` to match what deployment will do.
-- `clay` needs `boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ]` (from its generated `hardware-configuration.nix`) for WiFi. That package carries `knownVulnerabilities`; `hosts/clay/configuration.nix` permits exactly `pkgs.linuxPackages_latest.broadcom_sta.name`, so kernel bumps keep working without touching the string.
+- `clay` needs `boot.extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ]` (from its generated `hardware-configuration.nix`) for WiFi. That package carries `knownVulnerabilities`; `hosts/clay/configuration.nix` permits exactly `pkgs.linuxPackages_latest.broadcom_sta.name`, so kernel bumps keep working without touching the string. Derive `permittedInsecurePackages` names from the package like this instead of hardcoding version-suffixed strings — a hardcoded string broke CI on every kernel update.
+- `boot.extraModulePackages` accepts kernel-module packages only (it is merged into `system.modulesTree`); userspace tools belong in `environment.systemPackages`. nixpkgs now ships a single top-level `perf` instead of one per kernel package set.
+- `texlive.combined.*` schemes are deprecated and are removed from Nixpkgs 27.05; use the top-level schemes (`texliveFull`, `texliveSmall`, ...).
+- The `home-manager` input is pinned to the release branch matching the nixpkgs channel (`release-26.11`). When bumping the nixpkgs input to a new release, switch home-manager to the matching branch — HM master tracks unstable and every host warns about the version mismatch.
+- dconf/GSettings values must match the declared GVariant type; list settings (e.g. `xkb-options`) need `lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string`, not `""`.
+- Before enabling a dormant service module, verify its upstream options still exist in the pinned nixpkgs. Modules gated on `lib.mkIf` evaluate fine while disabled and break the moment they are enabled — `services.wg-access-server` was removed from nixpkgs this way. Check with `nix eval .#nixosConfigurations.kirby.config.services.<name>.enable`.
 - Modules reference non-Nix assets by relative path: matrix avatars live in `modules/server/*.svg` and work root CAs in `modules/work/*.crt.pem`. Don't treat these as stray files.
 - Home-manager man-page caching forces every `home.packages` entry on every host, so desktop-only packages marked unavailable on aarch64 (e.g. `spotify`) must be guarded by platform, or `skylab` fails to evaluate.
 - `pkgs.unstable` is the `nixos-unstable-small` overlay from `flake.nix`.
