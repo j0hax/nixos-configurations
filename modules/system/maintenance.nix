@@ -19,8 +19,10 @@ in
     runGarbageCollection = true;
   };
 
-  # Prevent boot from filling up
+  # Prevent boot from filling up. kirby boots with GRUB, everything else
+  # with systemd-boot, so both limits are needed.
   boot.loader.grub.configurationLimit = 5;
+  boot.loader.systemd-boot.configurationLimit = 5;
 
   # Scrub btrfs filesystems monthly if any are present
   services.btrfs.autoScrub = lib.mkIf hasBtrfs {
