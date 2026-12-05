@@ -30,6 +30,10 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Post-quantum sops identity (ML-KEM-768+X25519). The file for this host
+  # must exist before switching; see AGENTS.md "Secrets" for the bootstrap.
+  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+
   networking.domain = "jka.one";
 
   system.stateVersion = "25.05"; # Did you read the comment?

@@ -51,6 +51,10 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - `.sops.yaml` creation rules match flat `secrets/<name>.<ext>` paths only. Adding a host requires adding its age key there and running `sops updatekeys <file>` on affected secrets.
 - Never print or commit decrypted secret values; edit ciphertext with `sops secrets/<file>`.
 - Services with `DynamicUser` have no stable uid, so a secret cannot be chowned to them. Expose it through a group instead: `users.groups.keys = { }`, `sops.secrets.<name> = { group = "keys"; mode = "0440"; }`, and `systemd.services.<unit>.serviceConfig.SupplementaryGroups = [ "keys" ]` (see `modules/server/auth.nix`).
+- Secrets are wrapped with hybrid post-quantum age keys (ML-KEM-768+X25519, `age1pq1…`, generated with `age-keygen -pq`): one admin identity plus one identity per host. Host identity files live outside the repo in `~/.config/sops/age/hosts/<host>.txt`; each host reads its own from `/var/lib/sops-nix/key.txt` (`sops.age.keyFile` in `hosts/<name>/configuration.nix`). Back them up — after the classical recipients are removed they are the only way to decrypt.
+- Bootstrap a host before switching it to a configuration that sets `sops.age.keyFile` — a missing key file fails activation. From the machine holding the identity files:
+  `ssh <host> 'sudo sh -c "mkdir -p /var/lib/sops-nix && umask 077 && cat > /var/lib/sops-nix/key.txt"' < ~/.config/sops/age/hosts/<host>.txt`
+- The classical recipients (`&johannes-jka` ssh-ed25519 and the ssh-to-age host keys `&aptenodytes`/`&skylab`/`&kneippweg`) are kept only until every host has booted with its PQ identity. Then remove them from `.sops.yaml`, run `sops updatekeys secrets/*`, and rotate long-lived secrets — old ciphertexts in git history stay quantum-vulnerable regardless.
 
 ## Gotchas
 

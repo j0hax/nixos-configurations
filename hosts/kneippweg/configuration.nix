@@ -20,6 +20,10 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # Post-quantum sops identity (ML-KEM-768+X25519). The file for this host
+  # must exist before switching; see AGENTS.md "Secrets" for the bootstrap.
+  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+
   networking.hostName = "kneippweg"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
