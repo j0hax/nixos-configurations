@@ -50,6 +50,16 @@ in
       daemonCPUSchedPolicy = lib.mkIf isDesktop "idle";
     };
 
+    # nix-index with a prebuilt database and comma, desktop-only
+    programs.nix-index-database = {
+      enable = isDesktop;
+      comma.enable = isDesktop;
+    };
+
+    # Replaces the channels-based command-not-found, which needs a
+    # programs.sqlite from nix-channels that flake-only systems lack.
+    programs.command-not-found.enable = false;
+
     # Essential tool for helping
     programs.nh = {
       enable = true;

@@ -60,14 +60,6 @@
       commonModules = name: [
         { networking.hostName = name; }
         {
-          nixpkgs.overlays = [
-            (final: prev: {
-              unstable = import inputs.nixpkgs-unstable {
-                inherit (final.stdenv.hostPlatform) system;
-                inherit (final) config;
-              };
-            })
-          ];
         }
         ./hosts/${name}/configuration.nix
         ./modules/system
@@ -80,12 +72,25 @@
         nix-index-database.nixosModules.default
         home-manager.nixosModules.home-manager
         {
-          sops.defaultSopsFile = ./secrets/secrets.yaml;
-          sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+          sops = {
+            defaultSopsFile = ./secrets/secrets.yaml;
+            age.keyFile = "/var/lib/sops-nix/key.txt";
+          };
 
-          programs.nix-index-database.comma.enable = true;
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
+          home-manager = {
+            useGlobalPkgs = true;
+            useUserPackages = true;
+          };
+
+          # Give each host acces to pkgs.unstable.[attr]
+          nixpkgs.overlays = [
+            (final: prev: {
+              unstable = import inputs.nixpkgs-unstable {
+                inherit (final.stdenv.hostPlatform) system;
+                inherit (final) config;
+              };
+            })
+          ];
         }
       ];
 
