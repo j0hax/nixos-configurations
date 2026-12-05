@@ -202,13 +202,13 @@
         lib.mapAttrs (name: _: import (dir + "/${name}")) (lib.filterAttrs isModuleDir entries);
     in
     {
-      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt-rfc-style);
+      formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
 
       # Handy dev shell with the tools you actually use to manage this repo
       devShells = forAllSystems (system: {
         default = nixpkgs.legacyPackages.${system}.mkShell {
           packages = with nixpkgs.legacyPackages.${system}; [
-            nixfmt-rfc-style
+            nixfmt
             nil # Nix LSP
             sops
             age
@@ -228,7 +228,7 @@
         {
           formatting =
             nixpkgs.legacyPackages.${system}.runCommand "check-formatting"
-              { nativeBuildInputs = [ nixpkgs.legacyPackages.${system}.nixfmt-rfc-style ]; }
+              { nativeBuildInputs = [ nixpkgs.legacyPackages.${system}.nixfmt ]; }
               ''
                 cd ${self}
                 nixfmt --check .
