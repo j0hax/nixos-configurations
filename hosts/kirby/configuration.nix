@@ -30,10 +30,6 @@
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
   networking.networkmanager.enable = true; # Easiest to use and most distros use this by default.
 
-  # Post-quantum sops identity (ML-KEM-768+X25519). The file for this host
-  # must exist before switching; see AGENTS.md "Secrets" for the bootstrap.
-  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
-
   # Set your time zone.
   #time.timeZone = "Europe/Amsterdam";
 
