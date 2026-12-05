@@ -13,7 +13,8 @@
           "eu"
         ])
       ];
-      xkb-options = "";
+      # GSettings expects a string array here, not a string
+      xkb-options = lib.hm.gvariant.mkEmptyArray lib.hm.gvariant.type.string;
     };
 
     "org/gnome/desktop/interface" = {
