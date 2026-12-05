@@ -18,7 +18,8 @@ in
 
     port = lib.mkOption {
       type = lib.types.port;
-      default = 9000;
+      # Not 9000: that is hookshot's webhook port when Matrix is enabled.
+      default = 9009;
       description = "Internal port for Listmonk.";
     };
   };
