@@ -151,9 +151,11 @@
   powerManagement.powertop.enable = true;
 
   # The Broadcom wireless driver (wl) is the only way this MacBook gets WiFi
-  # and is declared with known vulnerabilities upstream. Permit that exact
-  # package, not insecure packages in general.
+  # and is declared with known vulnerabilities upstream. Permit exactly the
+  # package that linuxPackages_latest builds: its name carries the kernel
+  # version, so kernel updates keep working while any other insecure version
+  # stays refused.
   nixpkgs.config.permittedInsecurePackages = [
-    "broadcom-sta-6.30.223.271-63-7.3.6"
+    (pkgs.linuxPackages_latest.broadcom_sta.name)
   ];
 }
