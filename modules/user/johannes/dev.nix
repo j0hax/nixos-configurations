@@ -78,7 +78,6 @@ in
       # PHP
       php
       intelephense
-      phpPackages.composer
 
       # JavaScript
       nodejs
@@ -100,6 +99,10 @@ in
       playwright-mcp
       # context-mode (kept for documentation, installed as native OpenCode)
     ]
+    ++ (with pkgs.phpPackages; [
+      composer
+      php-cs-fixer
+    ])
   );
 
   # OpenCode is configured declaratively here; the generated
