@@ -7,6 +7,9 @@
 let
   cfg = osConfig.jka.desktop;
   graphical = cfg.enable && cfg.packages.enable;
+  # Sporadic mouse jiggler: nudges the cursor a few random pixels every few
+  # seconds, undoing the previous nudge so it never drifts into a corner.
+  mouse-jiggle = pkgs.writers.writeBashBin "mouse-jiggle" ./mouse-jiggle.sh;
 in
 {
   home.packages =
@@ -64,6 +67,7 @@ in
         pipes-rs
         tty-clock
         fastfetch
+        mouse-jiggle
       ]
       # Not available for aarch64-linux
       ++ lib.optionals (pkgs.stdenv.hostPlatform.isx86_64 && pkgs.stdenv.hostPlatform.isLinux) [
