@@ -1,5 +1,9 @@
-{ ... }:
+{ lib, ... }:
 {
+
+  # Opt out of telemetry in every tool that honors DO_NOT_TRACK
+  # (curl, gh, pip, cargo, terraform, ...).
+  environment.sessionVariables.DO_NOT_TRACK = lib.mkDefault "1";
 
   # Fix shebangs
   services.envfs.enable = true;
