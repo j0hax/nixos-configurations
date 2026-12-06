@@ -89,7 +89,6 @@ in
       podlet
 
       # Coding agents & MCP tooling
-      unstable.opencode
       unstable.pi-coding-agent
       unstable.crush
 
@@ -102,4 +101,126 @@ in
       # context-mode (kept for documentation, installed as native OpenCode)
     ]
   );
+
+  # OpenCode is configured declaratively here; the generated
+  # ~/.config/opencode/opencode.json references its API keys and MCP
+  # credentials via `{file:...}` substitution of the sops secrets declared in
+  # modules/system/opencode.nix.
+  programs.opencode = lib.mkIf isDesktop {
+    enable = true;
+    package = pkgs.unstable.opencode;
+
+    # Terminal client settings (OpenCode 2 global cli.json).
+    cli = {
+      theme = {
+        name = "system";
+        mode = "system";
+      };
+      animations = true;
+      session = {
+        scrollbar = true;
+        thinking = "hide";
+        markdown = "rendered";
+        verbosity = "medium";
+        permissions = "prompt";
+      };
+      tabs = {
+        layout = "horizontal";
+        indicators = "status";
+      };
+      scroll.acceleration = false;
+      attention = {
+        notifications = true;
+        sound = true;
+      };
+      terminal = {
+        title = true;
+        copy = "manual";
+      };
+    };
+
+    agents = ./opencode/agents;
+
+    settings = {
+      plugins = [
+        "github:BillJr99/opencode-auto-models"
+        "context-mode"
+      ];
+      update = "auto";
+      model = "aipril/local-qwen3.8-27b";
+      agents = {
+        build.model = "hetzner/zai-org/GLM-5.3-Flash";
+        plan.model = "hetzner/zai-org/GLM-5.3";
+      };
+      providers = {
+        aipril = {
+          name = "AIpril";
+          package = "@opencode/ai/providers/openai-compatible";
+          settings = {
+            baseURL = "https://aipril.intern.b1-systems.de/api";
+            apiKey = "{file:${osConfig.sops.secrets."opencode/aipril-api-key".path}}";
+          };
+        };
+        hetzner = {
+          name = "Hetzner";
+          package = "@opencode/ai/providers/openai-compatible";
+          settings = {
+            baseURL = "https://inference.hetzner.com/v1";
+            apiKey = "{file:${osConfig.sops.secrets."opencode/hetzner-api-key".path}}";
+          };
+        };
+      };
+      experimental.todo = true;
+      skills = [ "https://lcm-skills-908675.pages.b1s.xyz/" ];
+      mcp = {
+        timeout = {
+          startup = 120000;
+          catalog = 120000;
+        };
+        servers = {
+          "Frisia Homepage" = {
+            type = "remote";
+            url = "https://avfrisia.cv/wp-json/mcp/mcp-adapter-default-server";
+            oauth = false;
+            headers.Authorization = "{file:${osConfig.sops.secrets."opencode/frisia-homepage-mcp".path}}";
+          };
+          "FrisenWiki" = {
+            type = "remote";
+            url = "https://wiki.avfrisia.de/lib/plugins/mcp/mcp.php";
+            headers.Authorization = "{file:${osConfig.sops.secrets."opencode/frisenwiki-mcp".path}}";
+          };
+          "GitHub" = {
+            type = "remote";
+            url = "https://api.githubcopilot.com/mcp/";
+            enabled = true;
+            oauth = false;
+            headers.Authorization = "{file:${osConfig.sops.secrets."opencode/github-mcp".path}}";
+          };
+          "Playwright" = {
+            type = "local";
+            command = [ "playwright-mcp" ];
+          };
+          "Sequential Thinking" = {
+            type = "local";
+            command = [ "mcp-server-sequential-thinking" ];
+          };
+          "NixOS" = {
+            type = "local";
+            command = [ "mcp-nixos" ];
+          };
+          "Context Mode" = {
+            type = "local";
+            command = [
+              "npx"
+              "-y"
+              "context-mode"
+              "server"
+              "--agent"
+              "opencode"
+            ];
+          };
+        };
+      };
+    };
+  };
 }

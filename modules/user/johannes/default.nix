@@ -31,6 +31,20 @@ in
       ];
     };
 
+    # Secrets for the Home Manager OpenCode configuration in ./dev.nix.
+    # OpenCode reads them at startup via `{file:<path>}` substitution in
+    # ~/.config/opencode/opencode.json. sops-install-secrets always creates
+    # /run/secrets/opencode as 0751 root:keys, which is traversable for every
+    # user, so only `owner` matters — the files render 0400 with the owner's
+    # primary group (users).
+    sops.secrets = lib.mkIf config.jka.desktop.enable {
+      "opencode/aipril-api-key".owner = "johannes";
+      "opencode/hetzner-api-key".owner = "johannes";
+      "opencode/frisia-homepage-mcp".owner = "johannes";
+      "opencode/frisenwiki-mcp".owner = "johannes";
+      "opencode/github-mcp".owner = "johannes";
+    };
+
     home-manager.users.johannes = import ./home.nix;
   };
 }
