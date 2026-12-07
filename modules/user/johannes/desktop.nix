@@ -33,6 +33,8 @@ in
 
         # Documents and writing
         libreoffice
+        poppler-utils
+        antiword
         # Top-level scheme alias; the texlive.combined variants are
         # deprecated and removed from Nixpkgs in 27.05.
         texliveFull
