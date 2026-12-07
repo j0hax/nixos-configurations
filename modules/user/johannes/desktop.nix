@@ -95,7 +95,8 @@ in
         fractal
         gradia
         quadrapassel
-        unstable.typesetter
+        typesetter
+        gnome-frog
       ]
     )
     ++ lib.optionals (graphical && cfg.packages.plasma) (
