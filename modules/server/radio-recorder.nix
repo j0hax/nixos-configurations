@@ -37,7 +37,8 @@ in
               type = lib.types.str;
               default = "Europe/Berlin";
               description = ''
-                Timezone used for the timestamps in the recording filenames.
+                Timezone used for the timestamps in the recording filenames
+                and for the daily 00:00 recording split.
               '';
             };
 
@@ -111,11 +112,17 @@ in
             "copy"
             "-f"
             "segment"
-            # One file per run instead of the default 2 second segments. The
-            # file is named after the time the run started, so a restart never
-            # overwrites an earlier recording.
+            # One file per run, then split at 00:00 in the stream timezone:
+            # atclocktime measures the local wall clock (TZ below) instead of
+            # counting 24h from the run start, so the cut lands on midnight
+            # however long the service has been running. The backward clock
+            # jump of the DST fall-back also cuts, keeping the repeated hour
+            # in its own file. The file is named after the time the segment
+            # started, so a restart never overwrites an earlier recording.
             "-segment_time"
             "86400"
+            "-segment_atclocktime"
+            "1"
             "-strftime"
             "1"
             "-segment_format"
