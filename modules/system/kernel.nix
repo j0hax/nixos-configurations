@@ -24,6 +24,9 @@ in
     ]
     ++ lib.optionals isDesktop [
       "mitigations=off"
+      # Dynamic preempt now defaults to "lazy"; full gives the lowest
+      # scheduling latency for interactive/gaming workloads.
+      "preempt=full"
     ];
   };
 

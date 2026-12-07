@@ -17,6 +17,7 @@ in
 
     ./location.nix
     ./services.nix
+    ./scx.nix
     ./packages.nix
     ./fonts.nix
   ];
@@ -57,6 +58,20 @@ in
         default = cfg.enable && cfg.gaming.enable;
         defaultText = lib.literalExpression "config.jka.desktop.enable && config.jka.desktop.gaming.enable";
         description = "Install games.";
+      };
+    };
+
+    scx = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = cfg.enable;
+        defaultText = lib.literalExpression "config.jka.desktop.enable";
+        description = "Manage a sched_ext scheduler via the scx_loader service.";
+      };
+      scheduler = lib.mkOption {
+        type = lib.types.str;
+        default = "scx_lavd";
+        description = "Default sched_ext scheduler started by scx_loader (services.scx-loader.config.default_sched).";
       };
     };
   };
