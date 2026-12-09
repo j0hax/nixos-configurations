@@ -188,6 +188,17 @@ in
         extraConfig = ''
           encode
           root /mnt/media/Radio
+          templates {
+            extensions {
+            	# Requires the caddy-hitcounter plugin:
+            	# https://github.com/mholt/caddy-hitcounter
+            	hitCounter {
+            		style bright_green
+            		pad_digits 6
+            	}
+            }
+          }
+
           file_server browse
         '';
       };
