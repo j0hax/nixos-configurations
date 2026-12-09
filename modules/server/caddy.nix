@@ -26,7 +26,6 @@ in
           "github.com/caddyserver/cache-handler@v0.17.0"
           "github.com/mholt/caddy-l4@v0.1.3"
           "github.com/mholt/caddy-ratelimit@v0.1.0"
-          "github.com/mholt/caddy-hitcounter@v1.0.0"
         ];
         hash = "sha256-zwmfL+fSZDFtMrGxICm0KHpEtCi9Sa5fx6Hr8JTAE/E=";
       };
