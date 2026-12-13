@@ -158,6 +158,9 @@
   # Refuse hibernation everywhere and power off cleanly at critical battery.
   systemd.sleep.settings.Sleep.AllowHibernation = false;
   services.upower.criticalPowerAction = "PowerOff";
+  # The EC wakes the machine at the critical threshold (5%) regardless; power
+  # off right away instead of idling awake from 5% down to the default 2%.
+  services.upower.percentageAction = 4;
   swapDevices = [
     {
       device = "/dev/disk/by-partuuid/b6a6199a-0c1d-4aec-b42e-afacf1ca8017";
@@ -215,8 +218,10 @@
     "i915.force_probe=!7d55"
     "xe.force_probe=7d55"
 
-    # Deep sleep support?
-    # "mem_sleep_default=deep"
+    # Use firmware S3 ("deep") for suspend instead of s2idle: modern standby
+    # drains 1.5-3.6 %/h (measured Dec 10-13), emptying the battery overnight.
+    # ACPI advertises S0 S3 S4 S5 and /sys/power/mem_sleep offers deep.
+    "mem_sleep_default=deep"
   ];
 
   networking.hosts."127.0.0.1" = [ "fritz.box" ];
