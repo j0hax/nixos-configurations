@@ -148,7 +148,16 @@
   boot.initrd.luks.devices."crypted".allowDiscards = true;
   fileSystems."/".options = [ "compress=zstd" ];
 
-  # systemd.sleep.extraConfig = "AllowHibernation=no";
+  # Hibernation can never work here: the swap uses randomEncryption, so it gets
+  # a fresh key and UUID every boot and any hibernation image is unreadable
+  # afterwards. The kernel still records the image location in the
+  # HibernateLocation EFI variable, making the next boot's initrd wait the full
+  # 120s device timeout for the previous boot's swap UUID before giving up
+  # ("Dependency failed for Resume from hibernation") - i.e. a 2min14s boot
+  # after every battery-death hybrid-sleep, for a session that is lost anyway.
+  # Refuse hibernation everywhere and power off cleanly at critical battery.
+  systemd.sleep.settings.Sleep.AllowHibernation = false;
+  services.upower.criticalPowerAction = "PowerOff";
   swapDevices = [
     {
       device = "/dev/disk/by-partuuid/b6a6199a-0c1d-4aec-b42e-afacf1ca8017";
