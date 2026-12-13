@@ -87,10 +87,6 @@ in
       podman-compose
       podlet
 
-      # Coding agents & MCP tooling
-      unstable.pi-coding-agent
-      unstable.crush
-
       mcp-nixos
       mcp-server-sequential-thinking
       # mcp-server-memory
