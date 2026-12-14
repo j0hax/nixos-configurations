@@ -4,7 +4,6 @@
 
 {
   config,
-  inputs,
   lib,
   pkgs,
   sops,
@@ -179,53 +178,6 @@
       appserviceTokenFile = config.sops.secrets.mmbridge-as.path;
       homeserverTokenFile = config.sops.secrets.mmbridge-hs.path;
       roomId = "!KJgw6O_PXvTMg4-Lk_FA0eAnkcFoHPO4R9Dx4-HZ9y4";
-    };
-  };
-
-  # ZeroClaw AI assistant. The module comes from the zeroclaw flake input;
-  # membership in services.zeroclaw.instances is the activation signal.
-  sops.secrets."zeroclaw.env" = {
-    sopsFile = ../../secrets/zeroclaw.env;
-    format = "dotenv";
-  };
-
-  services.zeroclaw.instances.assistant = {
-    # Upstream build (0.9.x, built via fenix) so package and module come
-    # from the same revision; nixpkgs' pkgs.zeroclaw lags behind.
-    package = inputs.zeroclaw.packages.${pkgs.stdenv.hostPlatform.system}.zeroclaw;
-    environmentFile = config.sops.secrets."zeroclaw.env".path;
-
-    # `$VAR` placeholders are resolved from the sops dotenv at unit start
-    # (envsubst in ExecStartPre); no secret ever lands in the Nix store.
-    settings = {
-      providers.models.custom.hetzner = {
-        uri = "https://inference.hetzner.com/v1";
-        model = "Qwen/Qwen4-35B-A3B";
-        api_key = "$ZC_HETZNER_API_KEY";
-        wire_api = "chat_completions";
-      };
-
-      agents.sven = {
-        model_provider = "custom.hetzner";
-        risk_profile = "assistant";
-        channels = [ "matrix.fiducit" ];
-      };
-
-      risk_profiles.assistant = { };
-
-      peer_groups.owners = {
-        channel = "matrix.fiducit";
-        agents = [ "sven" ];
-        external_peers = [ "@johannes:fiducit.net" ];
-      };
-
-      channels.matrix.fiducit = {
-        enabled = true;
-        homeserver = "https://matrix.fiducit.net";
-        user_id = "@sven:fiducit.net";
-        password = "$ZC_MATRIX_PASSWORD";
-        recovery_key = "$ZC_MATRIX_RECOVERY_KEY";
-      };
     };
   };
 }

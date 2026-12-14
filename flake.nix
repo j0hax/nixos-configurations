@@ -25,11 +25,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Upstream flake provides services.zeroclaw (nix/module.nix) and the
-    # zeroclaw package used on kneippweg. It builds with its own pinned
-    # nixpkgs + fenix toolchain, so no `follows` here.
-    zeroclaw.url = "github:zeroclaw-labs/zeroclaw";
-
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -159,7 +154,6 @@
         kneippweg.modules = [
           nixos-hardware.nixosModules.common-pc-laptop-ssd
           inputs.mmbridge.nixosModules.default
-          inputs.zeroclaw.nixosModules.default
           {
             jka = {
               nix.enable = true;
