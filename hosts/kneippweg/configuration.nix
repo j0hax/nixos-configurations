@@ -223,8 +223,6 @@
         enabled = true;
         homeserver = "https://matrix.fiducit.net";
         user_id = "@sven:fiducit.net";
-        ack_reactions = false;
-        reply_in_thread = false;
         password = "$ZC_MATRIX_PASSWORD";
         recovery_key = "$ZC_MATRIX_RECOVERY_KEY";
       };
