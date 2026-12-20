@@ -142,7 +142,7 @@
 
   hardware.tuxedo-rs = {
     enable = true;
-    tailor-gui.enable = true;
+    # tailor-gui.enable = true;
   };
 
   boot.initrd.luks.devices."crypted".allowDiscards = true;

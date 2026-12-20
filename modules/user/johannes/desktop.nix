@@ -27,7 +27,7 @@ in
         signal-desktop
         speedtest-cli
         libva-utils
-        mat2
+        # mat2
         gramps
         pwsafe
 
@@ -84,7 +84,7 @@ in
         apostrophe
         impression
         gnome-decoder
-        metadata-cleaner
+        # metadata-cleaner
         gnome-obfuscate
         eyedropper
         shortwave
