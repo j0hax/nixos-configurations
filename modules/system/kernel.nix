@@ -10,7 +10,8 @@ let
   isDesktop = config.jka.desktop.enable;
 in
 {
-  services.bootvine.enable = true;
+  # Boot menu is only useful on interactive desktops.
+  services.bootvine.enable = lib.mkIf isDesktop true;
   boot = {
     # Add Bcachefs support
     supportedFilesystems = {
