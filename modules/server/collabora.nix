@@ -18,7 +18,10 @@ in
 
     wopiHosts = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "https://cloud.avfrisia.de" ];
+      default = [
+        "https://cloud.avfrisia.de"
+        "https://cloud.jka.one"
+      ];
       description = ''
         WOPI host URLs allowed to open documents on this instance (e.g. the
         Nextcloud server that embeds Collabora). Requests from other hosts
