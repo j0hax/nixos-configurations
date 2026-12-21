@@ -180,4 +180,43 @@
       roomId = "!KJgw6O_PXvTMg4-Lk_FA0eAnkcFoHPO4R9Dx4-HZ9y4";
     };
   };
+
+  # Hermes agent from the upstream OCI image via Podman. Upstream's Nix
+  # build is currently broken, and the image (built and smoke-tested by
+  # upstream CI) bypasses it entirely. The image ships s6-overlay as PID 1
+  # and an internal `hermes` user (uid 10000, home /opt/data), so with
+  # image defaults no host-side user or uid mapping is needed — podman
+  # initializes the named volume with the image's ownership on first use.
+  # https://github.com/NousResearch/hermes-agent/blob/main/docker-compose.yml
+  #
+  # Configuration and credentials are bootstrapped manually inside the
+  # container: `podman exec -it -u hermes hermes-agent hermes setup` writes
+  # config.yaml and .env under /opt/data, and both survive restarts and
+  # image upgrades. `podman volume inspect hermes-data` shows the
+  # host-side _data path (under /var/lib/containers/storage/volumes/).
+  virtualisation = {
+    podman.enable = true;
+    oci-containers = {
+      backend = "podman";
+      containers.hermes-agent = {
+        # Track latest: check the registry for a newer image on every
+        # container start (the service recreates the container each start).
+        image = "docker.io/nousresearch/hermes-agent:latest";
+        autoStart = true;
+        pull = "newer";
+
+        # `gateway run` passes through the image's main-wrapper to
+        # `hermes gateway run` — the documented form. (Note: the
+        # `hermes-agent` binary is a different thing entirely — the legacy
+        # single-query runner — despite sharing the image's name.) The
+        # wrapper drops to the internal hermes user after the s6 bootstrap.
+        cmd = [
+          "gateway"
+          "run"
+        ];
+
+        volumes = [ "hermes-data:/opt/data" ];
+      };
+    };
+  };
 }
