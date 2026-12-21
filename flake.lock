@@ -12,11 +12,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797711753,
-        "narHash": "sha256-3htusxP7NLK4/PxaxOWNyE90zRZdsrCn8fANHHQUiy0=",
+        "lastModified": 1797789801,
+        "narHash": "sha256-IAio6ZctCIXkBF1UOftPPNoJpA0IKOTpP9bTRpo5zto=",
         "ref": "refs/heads/main",
-        "rev": "02ab052d81fac3f55aad471259899e597ad0c3d2",
-        "revCount": 261,
+        "rev": "8b5ddfd946af4eb4dca21d583f339660a2eb5e23",
+        "revCount": 262,
         "type": "git",
         "url": "https://codeberg.org/wvhulle/bootvine"
       },
@@ -206,11 +206,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1797751765,
-        "narHash": "sha256-Bg8qmLvw00A6dMzt44dwdG/0Nr1nVMW2+Om4p7WqGJs=",
+        "lastModified": 1797813810,
+        "narHash": "sha256-ZgjDftNSZlx2/oUY7JCPDpgp18ZLrCKpFh+SXXBgZ3g=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "27748b90c0047314fd8dd831b553d6c313ac44ea",
+        "rev": "728ba4f035f245004ae6c049e87f1add03fb1d1e",
         "type": "github"
       },
       "original": {
