@@ -15,6 +15,16 @@ in
       default = "office.jka.one";
       description = "Domain for Collabora Online.";
     };
+
+    wopiHosts = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ "https://cloud.avfrisia.de" ];
+      description = ''
+        WOPI host URLs allowed to open documents on this instance (e.g. the
+        Nextcloud server that embeds Collabora). Requests from other hosts
+        are denied.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -26,6 +36,23 @@ in
 
     services.collabora-online = {
       enable = true;
+
+      aliasGroups = map (host: { inherit host; }) cfg.wopiHosts;
+
+      settings = {
+        # Caddy terminates TLS: talk plain HTTP to coolwsd and let it treat
+        # proxied requests as https (X-Forwarded-Proto).
+        ssl.enable = false;
+        ssl.termination = true;
+
+        # Bind to loopback only. net.proto must be IPv4: with proto=all and
+        # listen=loopback, coolwsd binds [::1] only and misses 127.0.0.1.
+        net.proto = "IPv4";
+        net.listen = "loopback";
+
+        # Advertise the public hostname in discovery/WOPI URLs.
+        server_name = cfg.domain;
+      };
     };
   };
 }

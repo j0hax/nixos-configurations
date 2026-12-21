@@ -171,6 +171,7 @@
                 nix.enable = true;
                 services = {
                   auth.enable = true;
+                  collabora.enable = true;
                   cryptpad.enable = true;
                   glance.enable = true;
                   jellyfin.enable = true;
