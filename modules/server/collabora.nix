@@ -34,6 +34,11 @@ in
     jka.services.caddy.enable = lib.mkDefault true;
 
     services.caddy.virtualHosts.${cfg.domain}.extraConfig = ''
+      # Static UI assets are versioned by build hash, so they can be cached
+      # by the client for a year.
+      @static path /browser/*
+      header @static Cache-Control "public, max-age=31536000, immutable"
+
       reverse_proxy 127.0.0.1:${toString config.services.collabora-online.port}
     '';
 
@@ -55,6 +60,13 @@ in
 
         # Advertise the public hostname in discovery/WOPI URLs.
         server_name = cfg.domain;
+
+        # Unload documents and free their kit processes after 15 idle
+        # minutes instead of the upstream default of 1 hour. Each open
+        # document is a forked LibreOffice process, which is the dominant
+        # variable RAM cost on a small VPS. Returning users just get a
+        # quick reload.
+        per_document.idle_timeout_secs = 900;
       };
     };
   };
