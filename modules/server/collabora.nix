@@ -34,6 +34,11 @@ in
     jka.services.caddy.enable = lib.mkDefault true;
 
     services.caddy.virtualHosts.${cfg.domain}.extraConfig = ''
+      # Compress responses; this is what far-away or slow-linked users
+      # experience. Editing traffic rides the websocket, which encode
+      # does not touch.
+      encode
+
       # Static UI assets are versioned by build hash, so they can be cached
       # by the client for a year.
       @static path /browser/*
