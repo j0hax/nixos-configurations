@@ -43,5 +43,7 @@ in
       enable = true;
       package = pkgs.unstable.jellyfin;
     };
+
+    systemd.services.jellyfin.path = [ pkgs.whisper-cpp ];
   };
 }
