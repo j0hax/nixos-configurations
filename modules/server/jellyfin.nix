@@ -44,6 +44,9 @@ in
       package = pkgs.unstable.jellyfin;
     };
 
-    environment.systemPackages = [ pkgs.whisper-cpp ];
+    environment.systemPackages = with pkgs; [
+      whisper-cpp
+      jellyfin-ffmpeg
+    ];
   };
 }
