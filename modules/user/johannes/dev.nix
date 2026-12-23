@@ -12,6 +12,7 @@ in
     with pkgs;
     [
       # General tools
+      gh
       gnumake
       cloc
       hyperfine
