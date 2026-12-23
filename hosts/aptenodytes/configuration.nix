@@ -212,17 +212,24 @@
   };
 
   hardware.enableRedistributableFirmware = true;
+  # Stay on s2idle: firmware S3 ("deep") hangs this machine every time with
+  # the xe driver on Meteor Lake — 0/85 successful resumes since 2026-12-13,
+  # the journal always ends at "PM: suspend entry (deep)" until a hard reset.
   boot.kernelParams = [
-    # May help if FFmpeg/VAAPI/QSV init fails (esp. on Arc with i915):
-    "i915.enable_guc=3"
     "i915.force_probe=!7d55"
     "xe.force_probe=7d55"
 
-    # Use firmware S3 ("deep") for suspend instead of s2idle: modern standby
-    # drains 1.5-3.6 %/h (measured Dec 10-13), emptying the battery overnight.
-    # ACPI advertises S0 S3 S4 S5 and /sys/power/mem_sleep offers deep.
-    "mem_sleep_default=deep"
+    # TUXEDO FAQ (InfinityBook Pro Gen9): the NVMe's ACPI "Simple Suspend"
+    # quirk draws up to 4 W in s2idle; nvme.noacpi=1 works around it until the
+    # "Force No Simple Suspend" kernel patch lands.
+    "nvme.noacpi=1"
   ];
+
+  # TUXEDO's out-of-tree driver for the Motorcomm YT6801 NIC: the mainline
+  # dwmac-motorcomm driver causes significantly increased suspend power draw
+  # on Intel devices (TUXEDO FAQ, update 2025-11-05).
+  boot.extraModulePackages = [ config.boot.kernelPackages.yt6801 ];
+  boot.blacklistedKernelModules = [ "dwmac_motorcomm" ];
 
   networking.hosts."127.0.0.1" = [ "fritz.box" ];
 }
