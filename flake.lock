@@ -159,11 +159,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798199222,
-        "narHash": "sha256-dY/oNa2ke0rcV96bpmifswsikSWAOQD7whqLxDFssCE=",
+        "lastModified": 1798220906,
+        "narHash": "sha256-pz3rpYXmXqxuZLPUOgLVj8gDXnDAc4o8yVSix1SOaBE=",
         "owner": "j0hax",
         "repo": "mmbridge",
-        "rev": "10f408c80cb9a429c566c9318fd24fb91e173b37",
+        "rev": "3757d704dc57908fb4f369bc2f55b979636565cc",
         "type": "github"
       },
       "original": {
