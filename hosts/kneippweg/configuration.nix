@@ -195,6 +195,7 @@
 
   services.frisenbrief-bot = {
     enable = true;
+    name = "Frisenbrief-Bot";
     environmentFile = config.sops.secrets.frisenbrief-bot.path;
   };
 
