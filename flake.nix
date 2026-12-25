@@ -10,6 +10,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    frisenbrief-bot = {
+      url = "github:AVFrisia/frisenbrief-bot";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -154,6 +159,7 @@
         kneippweg.modules = [
           nixos-hardware.nixosModules.common-pc-laptop-ssd
           inputs.mmbridge.nixosModules.default
+          inputs.frisenbrief-bot.nixosModules.default
           {
             jka = {
               nix.enable = true;

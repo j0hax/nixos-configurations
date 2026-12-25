@@ -79,6 +79,26 @@
         "type": "github"
       }
     },
+    "frisenbrief-bot": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798216721,
+        "narHash": "sha256-d8t4cVhAbgUpsO7X6PqvZXKsWDsLvcYRhEps9x/22+Q=",
+        "owner": "AVFrisia",
+        "repo": "frisenbrief-bot",
+        "rev": "d41516718a1ef97a68af209f07c35b39b9a3c4a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AVFrisia",
+        "repo": "frisenbrief-bot",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -239,6 +259,7 @@
     "root": {
       "inputs": {
         "bootvine": "bootvine",
+        "frisenbrief-bot": "frisenbrief-bot",
         "home-manager": "home-manager",
         "mmbridge": "mmbridge",
         "nix-index-database": "nix-index-database",

@@ -181,6 +181,23 @@
     };
   };
 
+  # frisenbrief-bot watches an IMAP mailbox, converts Frisenbrief
+  # attachments to LaTeX and forwards the results. The bot runs as a
+  # systemd dynamic user, but systemd reads the environment file itself
+  # before dropping privileges, so the default root-owned sops secret
+  # works (no shared group needed, unlike lldap-pass). The server,
+  # account and password (IMAP_HOST / IMAP_EMAIL / IMAP_PASSWORD) all
+  # live in the secret file; flags set here would win over it.
+  sops.secrets.frisenbrief-bot = {
+    sopsFile = ../../secrets/frisenbrief-bot.env;
+    format = "dotenv";
+  };
+
+  services.frisenbrief-bot = {
+    enable = true;
+    environmentFile = config.sops.secrets.frisenbrief-bot.path;
+  };
+
   # Hermes agent from the upstream OCI image via Podman. Upstream's Nix
   # build is currently broken, and the image (built and smoke-tested by
   # upstream CI) bypasses it entirely. The image ships s6-overlay as PID 1
