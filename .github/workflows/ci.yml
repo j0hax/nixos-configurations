@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       - name: Check Nix formatting
         run: git ls-files -z '*.nix' | xargs -0 nix fmt -- --check
       - name: Lint workflow files
@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       # Evaluates every nixosConfiguration, including aarch64 skylab. Catches
       # merge conflicts, renamed options and platform errors without building
       # anything.
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: cachix/install-nix-action@v31
+      - uses: cachix/install-nix-action@v32
       # Full closure build: catches unfree/insecure packages and build-time
       # failures that evaluation cannot see.
       - name: Build ${{ matrix.host }}
