@@ -69,7 +69,7 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - Home-manager man-page caching forces every `home.packages` entry on every host, so desktop-only packages marked unavailable on aarch64 (e.g. `spotify`) must be guarded by platform, or `skylab` fails to evaluate.
 - `pkgs.unstable` is the `nixos-unstable-small` overlay from `flake.nix`.
 - CI (`.github/workflows/ci.yml`) also runs `actionlint` on workflow files, so check workflow edits with `nix run nixpkgs#actionlint`.
-- `.github/workflows/update-lock.yml` pushes a `flake.lock: Update` commit to `main` every Monday. Pull before committing, and don't hand-edit or bump `flake.lock` as part of unrelated work.
+- Dependabot (`.github/dependabot.yml`) opens weekly pull requests for outdated `flake.lock` inputs and workflow actions, and `.github/workflows/dependabot-automerge.yml` merges them once CI passes (it gates on the CI `workflow_run` because `main` has no branch protection). Pull before committing, and don't hand-edit or bump `flake.lock` as part of unrelated work.
 - CI (`.github/workflows/ci.yml`) evaluates every host via `nix flake check --no-build` and builds the x86_64 hosts. `skylab` is evaluate-only in CI because it is aarch64; a change to `modules/server/` or `flake.nix` should be verified against it locally with `nix flake check --no-build`, since no CI job builds it — but that evaluates every host on this machine, so run it only when the user asks.
 - Changing Caddy plugins in `modules/server/caddy.nix` requires updating its `hash`; the build error prints the expected value.
 - Don't change a host's `system.stateVersion` as part of unrelated work.

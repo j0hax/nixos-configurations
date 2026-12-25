@@ -66,7 +66,7 @@ A few of the more bespoke ones:
 
 `skylab` is evaluate-only: building an aarch64 system on an x86_64 runner would cross-build the whole closure from source (about 1700 derivations without a binary cache), so I validate it by evaluation and by `nh os switch` on the server itself.
 
-`update-lock.yml` refreshes `flake.lock` weekly and commits it when dependencies changed.
+Dependabot (`.github/dependabot.yml`) opens one pull request per outdated `flake.lock` input — and for workflow action updates — every Monday. `dependabot-automerge.yml` merges those pull requests automatically once CI passes on them; since `main` has no branch protection, the merge is gated on the CI workflow completing successfully rather than on GitHub auto-merge.
 
 ## `jka` options
 

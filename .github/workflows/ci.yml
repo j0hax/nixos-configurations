@@ -45,6 +45,8 @@ jobs:
     name: Build ${{ matrix.host }}
     runs-on: ubuntu-latest
     needs: evaluate
+    # A wedged closure build should not eat the 6-hour runner default.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

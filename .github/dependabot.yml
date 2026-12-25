@@ -1,0 +1,16 @@
+# Dependabot keeps the flake inputs and the GitHub Actions used by the
+# workflows current. Flake updates arrive as one pull request per outdated
+# flake.lock input; .github/workflows/dependabot-automerge.yml merges them
+# once CI has passed.
+version: 2
+updates:
+  - package-ecosystem: "nix"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

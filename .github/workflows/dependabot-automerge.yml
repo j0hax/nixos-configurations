@@ -1,0 +1,43 @@
+name: "Dependabot Automerge"
+
+# Merges Dependabot pull requests once the Continuous Integration workflow
+# has passed for their head commit. main has no branch protection, so
+# GitHub-native auto-merge cannot be used: it would merge before CI runs.
+on:
+  workflow_run:
+    workflows: ["Continuous Integration"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  automerge:
+    name: Merge if CI passed
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]'
+    steps:
+      - name: Merge Dependabot pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number="$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --state open \
+            --limit 50 \
+            --json number,author,headRefOid \
+            --jq ".[] | select(.author.login == \"dependabot[bot]\" and .headRefOid == \"$HEAD_SHA\") | .number")"
+          if [ -z "$number" ]; then
+            echo "No open Dependabot pull request at $HEAD_SHA; a newer CI run will handle it."
+            exit 0
+          fi
+          gh pr merge --squash "$number"
