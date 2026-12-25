@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798219878,
-        "narHash": "sha256-GMPgM5Zuw4qDFGTC2g29TCQoyx5apspUOevJP86Hx48=",
+        "lastModified": 1798223992,
+        "narHash": "sha256-BYInMHaw4sfCciuLrtxtLvgzQbBhSxPn9CUHbQmT90Q=",
         "owner": "AVFrisia",
         "repo": "frisenbrief-bot",
-        "rev": "1eae573f909bb39823f8f87d44752cf9b5b774e0",
+        "rev": "97d266ab8967f160d9cb24de93b22e3f0ab5f73d",
         "type": "github"
       },
       "original": {
