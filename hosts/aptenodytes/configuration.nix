@@ -145,6 +145,56 @@
     # tailor-gui.enable = true;
   };
 
+  # Quieter fan curve for tailord (tuxedo-rs). The stock curve already runs the
+  # fans at ~45% around 60 °C, which the machine hits during ordinary desktop
+  # use; this one stays near-silent up to ~55 °C and trades slightly higher
+  # sustained temps under load for that. The EC's own emergency handling and
+  # thermal throttling still protect the hardware. tailord only rewrites these
+  # files when a profile is changed via tailor(-gui), so a later `nixos-rebuild`
+  # will restore this curve — edit it here, not via the GUI.
+  environment.etc."tailord/fan/default.json".text = builtins.toJSON [
+    {
+      temp = 25;
+      fan = 0;
+    }
+    {
+      temp = 40;
+      fan = 0;
+    }
+    {
+      temp = 45;
+      fan = 10;
+    }
+    {
+      temp = 55;
+      fan = 20;
+    }
+    {
+      temp = 65;
+      fan = 32;
+    }
+    {
+      temp = 75;
+      fan = 55;
+    }
+    {
+      temp = 85;
+      fan = 80;
+    }
+    {
+      temp = 95;
+      fan = 100;
+    }
+  ];
+  # Restart tailord on rebuilds that change the curve so it applies immediately.
+  systemd.services.tailord.restartTriggers = [
+    config.environment.etc."tailord/fan/default.json".source
+  ];
+
+  # Preempt heat spikes with CPU throttling before the EC fan curve reacts,
+  # smoothing out the fan surges around short workloads.
+  services.thermald.enable = true;
+
   boot.initrd.luks.devices."crypted".allowDiscards = true;
   fileSystems."/".options = [ "compress=zstd" ];
 
@@ -228,8 +278,8 @@
   # TUXEDO's out-of-tree driver for the Motorcomm YT6801 NIC: the mainline
   # dwmac-motorcomm driver causes significantly increased suspend power draw
   # on Intel devices (TUXEDO FAQ, update 2025-11-05).
-  boot.extraModulePackages = [ config.boot.kernelPackages.yt6801 ];
-  boot.blacklistedKernelModules = [ "dwmac_motorcomm" ];
+  # boot.extraModulePackages = [ config.boot.kernelPackages.yt6801 ];
+  # boot.blacklistedKernelModules = [ "dwmac_motorcomm" ];
 
   networking.hosts."127.0.0.1" = [ "fritz.box" ];
 }
