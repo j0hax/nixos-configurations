@@ -12,11 +12,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798572498,
-        "narHash": "sha256-iwhK/AsMhuIp1ZwNscGFWxqy1CrIjLYArxoiTntZ2Oc=",
+        "lastModified": 1798465387,
+        "narHash": "sha256-Z2coxCVYKTYGm8ZJl9zNqIS0Jq5bVGS6E2k1c6FWAWo=",
         "ref": "refs/heads/main",
-        "rev": "9478f1d8cacd2559ee7ce996f9a8a66780d06d50",
-        "revCount": 320,
+        "rev": "4a26c15102a6a94353d7ee74a5400f0a136174c8",
+        "revCount": 275,
         "type": "git",
         "url": "https://codeberg.org/wvhulle/bootvine"
       },
@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798652647,
-        "narHash": "sha256-nFsij4HnrvO/InbmcYzeIa4cL1MJe9NV/+5o2UjAbeA=",
+        "lastModified": 1798654159,
+        "narHash": "sha256-cR+alUMy8oz2w/gAINAyKNYGnGzzOupGs5BOcn6Q0oo=",
         "owner": "AVFrisia",
         "repo": "frisenbrief-bot",
-        "rev": "a69ae07f687e768ce64edba45664b40b921920d5",
+        "rev": "1f632ec36c5cf1ad1cd13cc02b4d805a3bd749e1",
         "type": "github"
       },
       "original": {
