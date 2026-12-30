@@ -86,11 +86,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798545777,
-        "narHash": "sha256-e78Te7JW3Ov6HcIMHhx4SYyHzaSeJvTFnDBn/Kvczd8=",
+        "lastModified": 1798652647,
+        "narHash": "sha256-nFsij4HnrvO/InbmcYzeIa4cL1MJe9NV/+5o2UjAbeA=",
         "owner": "AVFrisia",
         "repo": "frisenbrief-bot",
-        "rev": "7719ee882cd34b4dff0c4515aa0245d4a3360911",
+        "rev": "a69ae07f687e768ce64edba45664b40b921920d5",
         "type": "github"
       },
       "original": {
@@ -226,11 +226,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1798613536,
-        "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
+        "lastModified": 1798643810,
+        "narHash": "sha256-lCwV4ujBYWCsohxC/Jy+tYiahTT3ZVkz1/FxD32eztY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
+        "rev": "b81e9f8b143b78e7e088b77540d808d900dcaf88",
         "type": "github"
       },
       "original": {
