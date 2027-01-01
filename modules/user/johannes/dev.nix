@@ -139,8 +139,6 @@ in
       };
     };
 
-    agents = ./opencode/agents;
-
     settings = {
       plugins = [
         "github:BillJr99/opencode-auto-models"
@@ -171,7 +169,6 @@ in
         };
       };
       experimental.todo = true;
-      skills = [ "https://lcm-skills-908675.pages.b1s.xyz/" ];
       mcp = {
         timeout = {
           startup = 120000;
@@ -195,6 +192,11 @@ in
             enabled = true;
             oauth = false;
             headers.Authorization = "{file:${osConfig.sops.secrets."opencode/github-mcp".path}}";
+          };
+          "TRMNL" = {
+            type = "remote";
+            url = "https://trmnl.com/mcp";
+            oauth = true;
           };
           "Playwright" = {
             type = "local";
