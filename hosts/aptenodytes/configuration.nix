@@ -142,7 +142,7 @@
 
   hardware.tuxedo-rs = {
     enable = true;
-    # tailor-gui.enable = true;
+    tailor-gui.enable = true;
   };
 
   # Quieter fan curve for tailord (tuxedo-rs). The stock curve already runs the
@@ -154,41 +154,108 @@
   # will restore this curve — edit it here, not via the GUI.
   environment.etc."tailord/fan/default.json".text = builtins.toJSON [
     {
+      fan = 0;
       temp = 25;
-      fan = 0;
     }
     {
+      fan = 0;
       temp = 40;
-      fan = 0;
     }
     {
+      fan = 15;
       temp = 45;
-      fan = 10;
     }
     {
+      fan = 25;
       temp = 55;
-      fan = 20;
     }
     {
+      fan = 40;
       temp = 65;
-      fan = 32;
     }
     {
+      fan = 60;
       temp = 75;
-      fan = 55;
     }
     {
+      fan = 85;
       temp = 85;
-      fan = 80;
     }
     {
-      temp = 95;
       fan = 100;
+      temp = 90;
+    }
+    {
+      fan = 100;
+      temp = 95;
     }
   ];
-  # Restart tailord on rebuilds that change the curve so it applies immediately.
+
+  environment.etc."tailord/fan/silent.json".text = builtins.toJSON [
+    {
+      fan = 0;
+      temp = 25;
+    }
+    {
+      fan = 0;
+      temp = 45;
+    }
+    {
+      fan = 10;
+      temp = 55;
+    }
+    {
+      fan = 15;
+      temp = 60;
+    }
+    {
+      fan = 25;
+      temp = 70;
+    }
+    {
+      fan = 40;
+      temp = 80;
+    }
+    {
+      fan = 65;
+      temp = 85;
+    }
+    {
+      fan = 85;
+      temp = 90;
+    }
+    {
+      fan = 100;
+      temp = 95;
+    }
+  ];
+
+  # Runtime profile that activates the silent curve for both fans (`tailor
+  # profile set silent`). Only profiles that should exist reproducibly are
+  # declared here; the rest of /etc/tailord/profiles stays tailord/GUI-managed.
+  # As with the curves, profile edits made through tailor(-gui) are reverted by
+  # the next rebuild.
+  environment.etc."tailord/profiles/silent.json".text = builtins.toJSON {
+    fans = [
+      "silent"
+      "silent"
+    ];
+    leds = [
+      {
+        device_name = "platform:tuxedo_keyboard";
+        function = "kbd_backlight";
+        profile = "default";
+        mode = "Monochrome";
+      }
+    ];
+    performance_profile = "power_save";
+  };
+
+  # Restart tailord on rebuilds that change the curve or profiles so they apply
+  # immediately.
   systemd.services.tailord.restartTriggers = [
     config.environment.etc."tailord/fan/default.json".source
+    config.environment.etc."tailord/profiles/silent.json".source
   ];
 
   # Preempt heat spikes with CPU throttling before the EC fan curve reacts,
