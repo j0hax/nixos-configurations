@@ -27,7 +27,7 @@ in
           "github.com/mholt/caddy-l4@v0.1.3"
           "github.com/mholt/caddy-ratelimit@v0.1.0"
         ];
-        hash = "sha256-zwmfL+fSZDFtMrGxICm0KHpEtCi9Sa5fx6Hr8JTAE/E=";
+        hash = "sha256-Ae72vn6RXJD2EzBgZUgU/qHLWZcZmEby3inGNeladmU=";
       };
       inherit (cfg) email;
       globalConfig = ''
