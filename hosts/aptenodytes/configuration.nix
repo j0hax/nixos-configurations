@@ -142,7 +142,7 @@
 
   hardware.tuxedo-rs = {
     enable = true;
-    tailor-gui.enable = true;
+    tailor-gui.enable = false;
   };
 
   # Quieter fan curve for tailord (tuxedo-rs). The stock curve already runs the
@@ -230,11 +230,13 @@
     }
   ];
 
-  # Runtime profile that activates the silent curve for both fans (`tailor
-  # profile set silent`). Only profiles that should exist reproducibly are
-  # declared here; the rest of /etc/tailord/profiles stays tailord/GUI-managed.
-  # As with the curves, profile edits made through tailor(-gui) are reverted by
-  # the next rebuild.
+  # Runtime profiles. `tailor profile set silent` activates the silent fan
+  # curve for both fans; "default" is what tailor(-gui) activates. Both pin the
+  # EC performance profile to the neutral firmware default ("enthusiast")
+  # instead of "power_save": tailord always applies a performance profile at
+  # startup, and "power_save" clamps the whole CPU to its minimum clock at the
+  # EC level, below anything intel_pstate or power-profiles-daemon can change.
+  # Profile edits made through tailor(-gui) are reverted by the next rebuild.
   environment.etc."tailord/profiles/silent.json".text = builtins.toJSON {
     fans = [
       "silent"
@@ -248,13 +250,29 @@
         mode = "Monochrome";
       }
     ];
-    performance_profile = "power_save";
+    performance_profile = "enthusiast";
+  };
+  environment.etc."tailord/profiles/default.json".text = builtins.toJSON {
+    fans = [
+      "default"
+      "default"
+    ];
+    leds = [
+      {
+        device_name = "platform:tuxedo_keyboard";
+        function = "kbd_backlight";
+        profile = "default";
+        mode = "Monochrome";
+      }
+    ];
+    performance_profile = "enthusiast";
   };
 
   # Restart tailord on rebuilds that change the curve or profiles so they apply
   # immediately.
   systemd.services.tailord.restartTriggers = [
     config.environment.etc."tailord/fan/default.json".source
+    config.environment.etc."tailord/profiles/default.json".source
     config.environment.etc."tailord/profiles/silent.json".source
   ];
 
