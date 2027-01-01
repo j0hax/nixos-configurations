@@ -28,6 +28,7 @@
           acm = "commit -a -m";
           d = "diff";
           pa = "push --all";
+          up = "!git fetch upstream && git merge upstream/$(git rev-parse --abbrev-ref HEAD)";
         };
 
         checkout.workers = -1;
