@@ -21,7 +21,7 @@
         };
 
         alias = {
-          afp = "!git commit -a --amend --no-edit && git push --force";
+          afp = "!git commit -a --amend --no-edit && git push --force-with-lease";
           diff-staged = "diff --cached";
           last = "log -1 HEAD --stat";
           ac = "commit -a";
