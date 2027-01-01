@@ -73,3 +73,7 @@ Hosts are defined in `flake.nix` under `systems`; each has `hosts/<name>/configu
 - CI (`.github/workflows/ci.yml`) evaluates every host via `nix flake check --no-build` and builds the x86_64 hosts. `skylab` is evaluate-only in CI because it is aarch64; a change to `modules/server/` or `flake.nix` should be verified against it locally with `nix flake check --no-build`, since no CI job builds it — but that evaluates every host on this machine, so run it only when the user asks.
 - Changing Caddy plugins in `modules/server/caddy.nix` requires updating its `hash`; the build error prints the expected value.
 - Don't change a host's `system.stateVersion` as part of unrelated work.
+
+## Commits
+
+- Follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (e.g. `feat:`, `fix:`, `docs:`, `chore:`).
