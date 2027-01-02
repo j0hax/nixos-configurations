@@ -242,6 +242,10 @@ in
           auto_join_rooms = [ "#lounge:${domain}" ];
 
           oidc_native_auth = true;
+
+          # MSC3824: tell clients that support next-gen auth to present OIDC
+          # as the only login method; legacy clients ignore this.
+          oidc_aware_preferred = true;
           max_request_size = 67108864; # 64*1024^2
           ip_source = "rightmost_x_forwarded_for";
           rocksdb_allow_fallocate = false; # btrfs
