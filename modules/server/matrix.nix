@@ -253,6 +253,20 @@ in
           oidc_aware_preferred = true;
           max_request_size = 67108864; # 64*1024^2
           ip_source = "rightmost_x_forwarded_for";
+
+          # Tuwunel resolves outbound names with its own resolver, which
+          # reads /etc/resolv.conf and ignores /etc/hosts. systemd-resolved,
+          # however, serves this machine's "/etc/hosts: 127.0.0.2
+          # skylab.jka.one" entry to DNS clients, so auth.jka.one (a CNAME
+          # to skylab.jka.one) resolves to loopback with no AAAA, and the
+          # outbound ip_range_denylist then refuses that address for
+          # identity provider requests. Querying public resolvers directly
+          # returns the real public addresses, which are bound to this
+          # host's interface anyway.
+          network.dns.servers = [
+            "9.9.9.9"
+            "149.112.112.112"
+          ];
           rocksdb_allow_fallocate = false; # btrfs
           database_backup_path = "/var/backups/tuwunel";
           database_backups_to_keep = 7;
