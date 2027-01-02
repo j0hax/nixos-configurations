@@ -241,7 +241,12 @@ in
 
           auto_join_rooms = [ "#lounge:${domain}" ];
 
-          oidc_native_auth = true;
+          # The built-in OIDC login page stays off (the default): an
+          # authorization request naming no provider is redirected to the
+          # default identity provider — configured via
+          # TUWUNEL_IDENTITY_PROVIDER__0__* in tuwunel.env — so next-gen
+          # clients go straight to Pocket ID. Password login stays available
+          # through the classic m.login.password flow.
 
           # MSC3824: tell clients that support next-gen auth to present OIDC
           # as the only login method; legacy clients ignore this.
