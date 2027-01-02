@@ -248,6 +248,12 @@ in
           database_backup_path = "/var/backups/tuwunel";
           database_backups_to_keep = 7;
 
+          # Tuwunel runs these commands when it receives SIGUSR2; the
+          # tuwunel-db-backup timer below sends that signal once a day to
+          # create an online RocksDB backup in database_backup_path. Signal
+          # commands are given without the "!admin" prefix.
+          admin.signal_execute = [ "server backup-database" ];
+
           # Quality of Life settings
           url_preview_domain_explicit_allowlist = [ "*" ];
           forget_forced_upon_leave = false;
@@ -319,6 +325,26 @@ in
           mode = "0700";
           user = "tuwunel";
           group = "tuwunel";
+        };
+
+        # Sends SIGUSR2 so Tuwunel runs admin.signal_execute, i.e. the
+        # database backup configured above.
+        services.tuwunel-db-backup = {
+          description = "Trigger Tuwunel database backup";
+          after = [ "tuwunel.service" ];
+          wants = [ "tuwunel.service" ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = "${config.systemd.package}/bin/systemctl kill --signal=SIGUSR2 --kill-whom=main tuwunel.service";
+          };
+        };
+
+        timers.tuwunel-db-backup = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "daily";
+            Persistent = true;
+          };
         };
       };
 
